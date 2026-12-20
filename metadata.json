@@ -1,0 +1,6 @@
+{
+  "name": "Starlight Cinema",
+  "description": "Starlight Cinema – AI Ticket Booking System powered by an n8n AI Agent, MCP Client-Server architecture, and RAG knowledge base in Islamabad, Pakistan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

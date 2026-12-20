@@ -1,0 +1,649 @@
+{
+  "name": "my mcp server with rag",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "76535fe4-6945-470e-8496-bc301eeef22a",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1072,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1cniUbg8Iq9Z0_-zTWi7Oay1UZz5D0VYK",
+          "mode": "list",
+          "cachedResultName": "starlight_cinemas_rag_knowledge_base_v2.txt",
+          "cachedResultUrl": "https://drive.google.com/file/d/1cniUbg8Iq9Z0_-zTWi7Oay1UZz5D0VYK/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "id": "85b0fa9d-db94-4ee9-b614-084b8e3daa41",
+      "name": "Download file",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -976,
+        208
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Vzu2YTC0CQRgnMn9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "vector_store_key",
+          "mode": "list",
+          "cachedResultName": "vector_store_key"
+        }
+      },
+      "id": "b074da77-9a81-4e02-a51e-b36234fbeb18",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        -848,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "f93e4770-1762-4d2a-a924-07a7bce01707",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        592
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "id": "0d3f4138-04f4-44de-82fa-1266cf57e006",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -576,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "path": "d4e240be-0a95-4049-b6da-0e973423cb5e"
+      },
+      "id": "70558e60-31a7-4e2a-a2c4-fdfa25cc4faa",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        720
+      ],
+      "webhookId": "d4e240be-0a95-4049-b6da-0e973423cb5e"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "use this vector store to extract information related to cinema\n",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "id": "45fbea06-79c0-460a-b68a-f31d4e4cc9a3",
+      "name": "knowledge_base",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "fbd0b897-d0f7-4484-839a-67ef0acdd3a4",
+      "name": "Embeddings OpenAI1",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        864
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "7d4a3ccd-5b6c-40e9-856b-c8a20336c709",
+      "name": "send_confirmation_email",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        928
+      ],
+      "webhookId": "60b4d071-26f0-499b-9b29-48455af6652f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3GDHNEsrYHXcge4O",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "3c30c3c2-e75b-4274-9d62-8cf878773ae5",
+      "name": "calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Makes an HTTP request and returns the response data related  to mecinemas",
+        "url": "https://mecinemas.com/index.php",
+        "options": {}
+      },
+      "id": "6a4f433d-28f2-40f8-911f-246f4c9200ef",
+      "name": "cinema_website",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -128,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Search the web (Tavily) for movie reviews and ratings only",
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "08fc6835-a3b6-4492-bc2c-24ee008b298b",
+      "name": "web_search",
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        1040
+      ],
+      "credentials": {
+        "tavilyApi": {
+          "id": "R9UxjhGGG5JU3i1E",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "680bdb72-106f-4b11-b7f7-7d86c3c6f940",
+      "name": "wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        352,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JZWEFEHp_XH7BiojAjg08ODIdfUOrT-r1ZwypNp6ZRc",
+          "mode": "list",
+          "cachedResultName": "Starlight_Cinemas_Columns_Only",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JZWEFEHp_XH7BiojAjg08ODIdfUOrT-r1ZwypNp6ZRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1298661016,
+          "mode": "list",
+          "cachedResultName": "Bookings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JZWEFEHp_XH7BiojAjg08ODIdfUOrT-r1ZwypNp6ZRc/edit#gid=1298661016"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Booking ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Booking_ID', 'Booking ID in the form SC-YYYYMMDD-XXXX') }}",
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', 'Customer full name') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', 'Customer email') }}",
+            "Phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone', 'Customer phone number') }}",
+            "Movie": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Movie', 'Movie title') }}",
+            "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', 'Show date YYYY-MM-DD') }}",
+            "Time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Time', 'Show time e.g. 6:00 PM') }}",
+            "Hall": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Hall', 'Hall') }}",
+            "Category": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Category', 'Seat category') }}",
+            "Seats": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Seats', 'Number of seats') }}",
+            "Services": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Services', 'Snacks/services or None') }}",
+            "Total Bill": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total_Bill', 'Total bill, number only') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', 'Confirmed') }}",
+            "Created At": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Created_At', 'Booking creation timestamp ISO') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Booking ID",
+              "displayName": "Booking ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Movie",
+              "displayName": "Movie",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Hall",
+              "displayName": "Hall",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Seats",
+              "displayName": "Seats",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Services",
+              "displayName": "Services",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Total Bill",
+              "displayName": "Total Bill",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "afe88d0b-fb9e-43be-87c3-e8d4de255f25",
+      "name": "save_booking",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        1040
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Kphf6LWG69w7wUEW",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1JZWEFEHp_XH7BiojAjg08ODIdfUOrT-r1ZwypNp6ZRc",
+          "mode": "list",
+          "cachedResultName": "Starlight_Cinemas_Columns_Only",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JZWEFEHp_XH7BiojAjg08ODIdfUOrT-r1ZwypNp6ZRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 950768704,
+          "mode": "list",
+          "cachedResultName": "Movies",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JZWEFEHp_XH7BiojAjg08ODIdfUOrT-r1ZwypNp6ZRc/edit#gid=950768704"
+        },
+        "options": {}
+      },
+      "id": "5b1c2d3e-4f50-4a61-8b72-93a4b5c6d7e8",
+      "name": "read_movies",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        976
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Kphf6LWG69w7wUEW",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "rimshahanif802@gmail.com",
+          "mode": "id"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', 'Show start date-time in ISO 8601 with +05:00 offset') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', 'Show end date-time in ISO 8601 with +05:00 offset (start + movie duration)') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', 'Booking details: customer, seats, hall, services, total') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', 'Event title: movie name and Booking ID') }}"
+        }
+      },
+      "id": "0964c1ac-08b0-4631-936c-485e9cffbee5",
+      "name": "create_calendar_event",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        624
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "U3nPtGcUa6lQ4FPk",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "knowledge_base": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "knowledge_base",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_confirmation_email": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cinema_website": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "web_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save_booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_movies": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_calendar_event": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "00594845-4303-44cd-981e-e08401c77781",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "13f0e2d87524cfa7abab97d95631644779b7d183e95e15f513f4153e716af6b3"
+  },
+  "nodeGroups": [],
+  "id": "wILXaRQFmZLvkl80",
+  "tags": []
+}
